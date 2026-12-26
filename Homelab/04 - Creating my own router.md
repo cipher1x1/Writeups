@@ -66,6 +66,7 @@ Next, we will make a plan of our services, their VLANs and how things will conne
 
 #### Physical Location
 <img src="img/04-Router-build-img/location-diagram.png" alt="A diagram of the location of my network devices">
+
 I'll be having 2 cables from the server room to the other room, one for the modem and one between the switches. We don't have to worry about wireless devices physically because, well, they can move anywhere and aren't bound by cable lengths.
 
 #### VLANs
@@ -116,6 +117,7 @@ Once we do that, we'll nab the ISO from OPNsense's website (opnsense.org).
 To prevent any other issues, make sure you check the checksum and see if it matches on the website. It'll tell us that our image isn't corrupted and takes less than 2 seconds to do.
 
 For Linux machines: `sha256sum /path/to/file`
+
 For Windows: Open Powershell and run `Get-FileHash C:\path\to\file.exe -Algorithm SHA256`
 
 When that's finished, upload it to Proxmox.
@@ -134,6 +136,7 @@ Next, it will ask for our WAN and LAN interface, look at the MAC addresses you n
 
 
 <img src="img/04-Router-build-img/opnsense-live-login.png">
+
 Once it's fully booted, it will ask us if we want to continue to live mode or install it. We want to install it, so we will login as the `installer` user, with the password "opnsense".
 
 Go through the installer, configure everything here to your liking.
@@ -143,19 +146,24 @@ Once I've installed everything, I'll reboot the VM and login as root, change the
 
 
 Then, we'll visit the IP in our browser.
+
 <img src="img/04-Router-build-img/opnsense-login.png">
+
 We'll login from there, change the root passphrase from `opnsense` to something strong and go through the wizard and configure everything, disabling WAN and LAN DHCP for now.
 
 #### Creating VLANs
 Now for the fun part. First, we have to create the VLAN devices; which can be done by going to `interfaces -> devices -> vlan` on the sidebar
+
 <img src="img/04-Router-build-img/opnsense-devices-vlan.png">
 
 Next, for each VLAN, hit the orange plus icon, set the parent to your LAN port and set the tag as needed
+
 <img src="img/04-Router-build-img/vlan-interfaces.png">
 
 Afterwards, head to `Interfaces -> Assignments` and assign each VLAN device a new interface and click apply. Once that's done, you'll have to go into each device on the sidebar, enable the interface and assign a static IPv4 address. You can also configure an IPv6 address if you want to as well, but I won't.
 #### DHCP Settings
 Now that we have everything assigned, we need to setup DHCP for our trusted and untrusted VLANs. (You can also set it up for the management and services vlan, but there's really no reason to with those as new devices won't be constantly added.)
+
 <img src="img/04-Router-build-img/dhcp-settings.png">
 
 
@@ -172,6 +180,7 @@ This alias covers the private networks in RFC 1918.
 
 ##### Rules
 <img src="img/04-Router-build-img/opnsense-firewall.png">
+
 For our rules, they're pretty simple
 * **VLAN 10 / Trusted**
 	* Pass, protocol TCP/UDP, source: TrustedVLAN network, dest: This firewall, port: 53 (Allows us to use DNS)
@@ -202,10 +211,13 @@ This sounds like a lot, but basically:
 Now that we have set everything up, create a snapshot in proxmox so we can revert back if we mess something up on the router VM.
 
 After that, we'll move proxmox over to vlan 99.
+
 <img src="img/04-Router-build-img/blank-vmbr0.png">
+
 Make sure vmbr0 is vlan aware, but leave IPv4/CIDR and Gateway completely blank. Next, click create, then Linux VLAN.
 
 <img src="img/04-Router-build-img/proxmox-vlan.png">
+
 Set the name to your LAN bridge with .99 appended to it, IPv4/CIDR to what IP you want proxmox to be within the management vlan and set the gateway to the first IP in the vlan. Click create, then apply configuration.
 
 
@@ -215,18 +227,23 @@ Now, because the switch is in the other room, I will be using my laptop for this
 
 #### Switch 1 (Server Room)
 Since we don't have DHCP set up for vlan 99, the IP defaults to 192.168.0.1. As such, we modify our connection settings on our laptop to be in the same subnet.
+
 <img src="img/04-Router-build-img/laptop-switch-setup-1.png">
 
 Then, in our browser, we will visit the IP address of our switch.
+
 <img src="img/04-Router-build-img/switch-login.png">
+
 Once we login with `admin:admin`, it will prompt us to change the passphrase to something stronger, which I would advise doing.
 
 After you change the login, be sure to disable the ports you won't be using. The chance of someone coming over and plugging a device in is incredibly small but it's a good habit to pick up.
+
 <img src="img/04-Router-build-img/port-disable.png">
 
 Afterwards, we will go into 802.1Q VLAN configuration, set our trunk ports (port 1 and port 8) to be tagged with all of our VLANs and port 7 (our laptop) to be untagged on VLAN 99. Make sure to go into the PVID settings and change port 7 to have PVID 99.
 
 <img src="img/04-Router-build-img/switch-vlan-conf-1.png">
+
 (Please note that this screenshot is taken before I mapped port 8 to all VLANs.)
 
 This accomplishes two things:
@@ -235,9 +252,11 @@ This accomplishes two things:
 * Port 8 lets us connect the second switch later and carry all VLANs between switches (including our second switch which we will setup later)
 
 Next, we need to place the switch onto our management vlan. Pretty easy, just change the IP and gateway.
+
 <img src="img/04-Router-build-img/switch-1-ip.png">
 
 Then, if we want to check if things are running properly, we change our laptop to be on the same subnet and vlan as the switch, and check if proxmox, the router and the switch is working.
+
 <img src="img/04-Router-build-img/laptop-switch-setup-2.png">
 
 #### Switch 2 (Other Room)
@@ -270,6 +289,7 @@ Afterwards, switch the laptop subnet back to 192.168.0.0/24 like we did with the
 It'll ask you to set a new admin login along with a 2.4 Ghz and 5 Ghz SSID and their passwords.
 
 Once complete, login as admin and head to management and set the IP just like we did with our switches
+
 <img src="img/04-Router-build-img/ap-ip.png">
 
 
