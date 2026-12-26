@@ -31,7 +31,7 @@ After some research, I purchased all of the parts I needed. There's a few reason
 	* I needed an access point that was reliable, not too pricey and was fairly up to date. While my old router could have been used as one (and I would recommend most people do), it didn't support VLANs and I wanted to upgrade from Wi-Fi 6 to Wi-Fi 7 while I had the chance to.
 * 2x TP-Link TL-SG108E Smart Switches
 	* My router will only have 2 ports, so I need a switch for all the other devices for my lab. I also have a bunch of devices I would rather have on ethernet instead of Wi-Fi in the other room, such as my PS5 and desktop PC, which is where the other switch comes in.
-* 2x8 GB RAM (DDR4 SODIMM)
+* 2x8 GB RAM (DDR4 UDIMM)
 	* I needed more RAM for other projects in the future, and with predictions of RAM going even higher in price than it already is, I bit the bullet and decided to just buy now.
 * Various Ethernet (specifically CAT6) Cables
 	* I don't think I have to explain this one. Wired devices need a wired connection.
